@@ -1,20 +1,14 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+This design adds two 4-bit numbers. The first number goes in on
+ui[3:0] and the second on ui[7:4]. The 5-bit sum comes out on
+uo[4:0]. The logic is combinational, so it does not use the clock.
 
 ## How to test
 
-Explain how to use your project
+Set the two numbers on the input pins and read the sum on the
+outputs. For example, a = 9 and b = 8 should give 17.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+None
