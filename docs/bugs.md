@@ -1,0 +1,3 @@
+- 8 of 10 ALU tests failed. The test model used old op codes. Updated model.py.
+- SLT compared as unsigned. Caught by test_alu. Added $signed.
+- B immediate built like S. Caught by test_imm. Fixed bit order.
