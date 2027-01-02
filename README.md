@@ -1,42 +1,66 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# RISC-V CPU, to be widened into a GPU
 
-- [Read the documentation for project](docs/info.md)
+This project is a small RISC-V processor written in SystemVerilog. It is tested in simulation. The plan is to finish the CPU first and then widen it into a GPU.
 
-## What is Tiny Tapeout?
+## What works now
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+- **ALU.** Add, subtract, shifts, comparisons and logic operations.
+- **Immediate extend.** Builds the I, S, B, U and J immediates.
+- **Register file.** Two reads and one write. Register 0 always reads as 0.
+- **Multicycle CPU.** Runs the register math, immediate math, `lui` and `auipc` instructions. It works with a fast memory and with a slow memory.
 
-To learn more and get started, visit https://tinytapeout.com.
+The CPU cannot do loads, stores, branches or jumps yet.
 
-## Set up your Verilog project
+## Test results
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+```
+PASS  alu: 10 checks
+PASS  extend: 5 checks
+PASS  regfile: 1 checks
+PASS  first: 16 instructions, with fast and slow memory
+PASS  arith: 1832 instructions, with fast and slow memory
+5 of 5 tests passed
+```
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+`first` is a program of 8 instructions in [sim/programs/first.S](sim/programs/first.S). `arith` is a longer program of 916 instructions that the test script generates. Each one runs twice, once with fast memory and once with slow memory, so the counts above are doubled. The tests compare what the CPU does against a Python model.
 
-## Enable GitHub actions to build the results page
+## Waveform
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+The start of `first` with slow memory. Each instruction steps through the states of the state machine. The CPU holds `mem_valid` high until the memory answers with `mem_ready`.
 
-## Resources
+![Waveform of the CPU running the first program](docs/waveform.png)
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+## How to run the tests
 
-## What next?
+You need Icarus Verilog, Python with cocotb, and the RISC-V GCC tools. GTKWave is needed to view waveforms.
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+```
+cd sim
+source ../.venv/bin/activate
+python run.py alu extend regfile first arith
+```
+
+To save the signals and view them:
+
+```
+python run.py first --wave
+gtkwave build/wave.vcd
+```
+
+## Chip layout
+
+The CPU has not been laid out yet. The layout flow on GitHub currently builds a 4-bit adder in [src/project.sv](src/project.sv), which was a first trial of the flow from code to layout file. No chip has been manufactured.
+
+## What is next
+
+1. Loads and stores.
+2. Branches and jumps.
+3. The GPU.
+
+## Credits
+
+- The repository started from the [Tiny Tapeout](https://tinytapeout.com) project template.
+- The test runner [sim/run.py](sim/run.py), the testbench [sim/tb_core.sv](sim/tb_core.sv) and the Python model [sim/model.py](sim/model.py) were supplied to the project.
+- The multicycle design follows Harris and Harris, *Digital Design and Computer Architecture*.
